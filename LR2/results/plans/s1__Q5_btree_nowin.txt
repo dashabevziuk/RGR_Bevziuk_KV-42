@@ -1,0 +1,26 @@
+-- B-tree без виграшу: широкий діапазон дат (≈90 % таблиці), агрегування за статусом
+SELECT l.status, count(*) AS leases, round(avg(l.monthly_rent), 2) AS avg_rent
+FROM lease l
+WHERE l.start_date BETWEEN DATE '2023-03-01' AND DATE '2026-11-30'
+GROUP BY l.status
+ORDER BY leases DESC
+
+-- рядків результату: 3
+-- час (мс) по запусках: 20.089, 20.191, 19.560, 19.322, 19.387
+
+Sort  (cost=3298.54..3298.55 rows=3 width=59) (actual time=19.376..19.377 rows=3 loops=1)
+  Sort Key: (count(*)) DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1079
+  ->  HashAggregate  (cost=3298.47..3298.52 rows=3 width=59) (actual time=19.373..19.374 rows=3 loops=1)
+        Group Key: status
+        Batches: 1  Memory Usage: 24kB
+        Buffers: shared hit=1079
+        ->  Seq Scan on lease l  (cost=0.00..2579.11 rows=95916 width=25) (actual time=0.002..6.710 rows=95827 loops=1)
+              Filter: ((start_date >= '2023-03-01'::date) AND (start_date <= '2026-11-30'::date))
+              Rows Removed by Filter: 4180
+              Buffers: shared hit=1079
+Planning:
+  Buffers: shared hit=3
+Planning Time: 0.044 ms
+Execution Time: 19.387 ms

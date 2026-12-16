@@ -1,0 +1,29 @@
+-- B-tree (складений): 5 останніх договорів об'єкта (рівність + сортування + LIMIT)
+SELECT l.lease_id, l.start_date, l.end_date, l.monthly_rent, l.status, t.last_name
+FROM lease l JOIN tenant t ON t.tenant_id = l.tenant_id
+WHERE l.property_id = 4321
+ORDER BY l.start_date DESC
+LIMIT 5
+
+-- рядків результату: 4
+-- час (мс) по запусках: 4.017, 3.450, 3.185, 3.239, 3.135
+
+Limit  (cost=2387.32..2387.33 rows=5 width=52) (actual time=3.125..3.126 rows=4 loops=1)
+  Buffers: shared hit=1091
+  ->  Sort  (cost=2387.32..2387.34 rows=7 width=52) (actual time=3.124..3.125 rows=4 loops=1)
+        Sort Key: l.start_date DESC
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=1091
+        ->  Nested Loop  (cost=0.29..2387.22 rows=7 width=52) (actual time=0.559..3.120 rows=4 loops=1)
+              Buffers: shared hit=1091
+              ->  Seq Scan on lease l  (cost=0.00..2329.09 rows=7 width=41) (actual time=0.555..3.102 rows=4 loops=1)
+                    Filter: (property_id = 4321)
+                    Rows Removed by Filter: 100003
+                    Buffers: shared hit=1079
+              ->  Index Scan using tenant_pkey on tenant t  (cost=0.29..8.30 rows=1 width=19) (actual time=0.003..0.003 rows=1 loops=4)
+                    Index Cond: (tenant_id = l.tenant_id)
+                    Buffers: shared hit=12
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.088 ms
+Execution Time: 3.135 ms

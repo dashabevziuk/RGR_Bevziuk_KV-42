@@ -1,0 +1,25 @@
+-- B-tree: договори І кварталу 2025 р. по місяцях (діапазон, GROUP BY, агрегування)
+SELECT date_trunc('month', l.start_date)::date AS month, count(*) AS leases,
+       round(avg(l.monthly_rent), 2) AS avg_rent, sum(l.deposit) AS deposits
+FROM lease l
+WHERE l.start_date BETWEEN DATE '2025-01-01' AND DATE '2025-03-31'
+GROUP BY 1
+ORDER BY 1
+
+-- рядків результату: 3
+-- час (мс) по запусках: 6.377, 6.508, 6.260, 6.404, 6.331
+
+Sort  (cost=2794.52..2798.05 rows=1411 width=76) (actual time=6.318..6.319 rows=3 loops=1)
+  Sort Key: ((date_trunc('month'::text, (start_date)::timestamp with time zone))::date)
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1079
+  ->  HashAggregate  (cost=2685.44..2720.71 rows=1411 width=76) (actual time=6.313..6.316 rows=3 loops=1)
+        Group Key: (date_trunc('month'::text, (start_date)::timestamp with time zone))::date
+        Batches: 1  Memory Usage: 73kB
+        Buffers: shared hit=1079
+        ->  Seq Scan on lease l  (cost=0.00..2624.68 rows=6076 width=15) (actual time=0.005..5.481 rows=6235 loops=1)
+              Filter: ((start_date >= '2025-01-01'::date) AND (start_date <= '2025-03-31'::date))
+              Rows Removed by Filter: 93772
+              Buffers: shared hit=1079
+Planning Time: 0.037 ms
+Execution Time: 6.331 ms

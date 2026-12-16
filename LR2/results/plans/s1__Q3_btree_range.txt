@@ -1,0 +1,28 @@
+-- B-tree: договори І кварталу 2025 р. по місяцях (діапазон, GROUP BY, агрегування)
+SELECT date_trunc('month', l.start_date)::date AS month, count(*) AS leases,
+       round(avg(l.monthly_rent), 2) AS avg_rent, sum(l.deposit) AS deposits
+FROM lease l
+WHERE l.start_date BETWEEN DATE '2025-01-01' AND DATE '2025-03-31'
+GROUP BY 1
+ORDER BY 1
+
+-- рядків результату: 3
+-- час (мс) по запусках: 3.428, 3.117, 3.096, 2.987, 3.008
+
+Sort  (cost=1484.61..1488.15 rows=1415 width=76) (actual time=2.991..2.992 rows=3 loops=1)
+  Sort Key: ((date_trunc('month'::text, (start_date)::timestamp with time zone))::date)
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=1083
+  ->  HashAggregate  (cost=1375.18..1410.56 rows=1415 width=76) (actual time=2.987..2.989 rows=3 loops=1)
+        Group Key: (date_trunc('month'::text, (start_date)::timestamp with time zone))::date
+        Batches: 1  Memory Usage: 73kB
+        Buffers: shared hit=1083
+        ->  Bitmap Heap Scan on lease l  (cost=89.48..1311.58 rows=6360 width=15) (actual time=0.246..2.159 rows=6235 loops=1)
+              Recheck Cond: ((start_date >= '2025-01-01'::date) AND (start_date <= '2025-03-31'::date))
+              Heap Blocks: exact=1076
+              Buffers: shared hit=1083
+              ->  Bitmap Index Scan on idx_lease_start_btree  (cost=0.00..87.89 rows=6360 width=0) (actual time=0.156..0.156 rows=6235 loops=1)
+                    Index Cond: ((start_date >= '2025-01-01'::date) AND (start_date <= '2025-03-31'::date))
+                    Buffers: shared hit=7
+Planning Time: 0.047 ms
+Execution Time: 3.008 ms

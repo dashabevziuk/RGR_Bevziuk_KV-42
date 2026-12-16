@@ -1,0 +1,28 @@
+-- Hash: орендар за email без урахування регістру та його договори (рівність, JOIN, ORDER BY)
+SELECT t.tenant_id, t.last_name, t.first_name, l.lease_id, l.start_date, l.end_date,
+       l.monthly_rent, l.status
+FROM tenant t
+LEFT JOIN lease l ON l.tenant_id = t.tenant_id
+WHERE lower(t.email) = lower('O.Zakharchenko@Gmail.com')
+ORDER BY l.start_date DESC
+
+-- рядків результату: 4
+-- час (мс) по запусках: 8.171, 8.138, 7.869, 8.073, 8.075
+
+Sort  (cost=1869.86..1871.11 rows=500 width=67) (actual time=8.065..8.066 rows=4 loops=1)
+  Sort Key: l.start_date DESC
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=356
+  ->  Nested Loop Left Join  (cost=0.29..1847.45 rows=500 width=67) (actual time=0.006..8.062 rows=4 loops=1)
+        Buffers: shared hit=356
+        ->  Seq Scan on tenant t  (cost=0.00..803.08 rows=150 width=30) (actual time=0.003..8.057 rows=1 loops=1)
+              Filter: (lower((email)::text) = 'o.zakharchenko@gmail.com'::text)
+              Rows Removed by Filter: 30004
+              Buffers: shared hit=353
+        ->  Index Scan using idx_lease_tenant on lease l  (cost=0.29..6.92 rows=4 width=41) (actual time=0.001..0.002 rows=4 loops=1)
+              Index Cond: (tenant_id = t.tenant_id)
+              Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=12
+Planning Time: 0.091 ms
+Execution Time: 8.075 ms

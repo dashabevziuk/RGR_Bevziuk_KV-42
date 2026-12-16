@@ -1,0 +1,14 @@
+-- Hash без виграшу: пошук за префіксом email (LIKE) — хеш підтримує лише рівність
+SELECT count(*) FROM tenant WHERE lower(email) LIKE 'olha.%'
+
+-- рядків результату: 1
+-- час (мс) по запусках: 8.399, 8.335, 8.634, 8.561, 8.407
+
+Aggregate  (cost=803.45..803.46 rows=1 width=8) (actual time=8.399..8.399 rows=1 loops=1)
+  Buffers: shared hit=353
+  ->  Seq Scan on tenant  (cost=0.00..803.08 rows=150 width=0) (actual time=0.006..8.299 rows=2495 loops=1)
+        Filter: (lower((email)::text) ~~ 'olha.%'::text)
+        Rows Removed by Filter: 27510
+        Buffers: shared hit=353
+Planning Time: 0.024 ms
+Execution Time: 8.407 ms
